@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task & Ticket Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h2>Task & Ticket Management</h2>
+  {% if current_user %}
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('tasks') }}">Tasks</a>
+    <a href="{{ url_for('tickets') }}">Tickets</a>
+    {% if current_user.role in ['Admin','HR'] %}<a href="{{ url_for('users') }}">Users</a>{% endif %}
+    {% if current_user.role == 'Manager' %}<a href="{{ url_for('projects') }}">Create Project</a>{% endif %}
+    <span>{{ current_user.name }} ({{ current_user.role }})</span>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

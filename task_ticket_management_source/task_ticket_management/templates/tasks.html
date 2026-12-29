@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Task management</h1>
+{% if current_user.role == 'Team Lead' %}
+<div class="panel">
+<h2>Create and assign task</h2>
+<form method="post">
+  <label>Project</label><select name="project_id" required>{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+  <label>Task / module title</label><input name="title" required>
+  <label>Description</label><textarea name="description"></textarea>
+  <label>Team Member</label><select name="assigned_to_id" required>{% for m in members %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select>
+  <label>Due date</label><input type="date" name="due_date">
+  <button>Assign task</button>
+</form>
+</div>
+{% endif %}
+<table><tr><th>Task</th><th>Project</th><th>Employee</th><th>Due</th><th>Status</th><th>Update</th></tr>
+{% for t in tasks %}
+<tr><td>{{ t.title }}<br><small>{{ t.description }}</small></td><td>{{ t.project.name }}</td><td>{{ t.assigned_to.name }}</td><td>{{ t.due_date or '—' }}</td><td>{{ t.status }}</td>
+<td>
+{% if current_user.id == t.assigned_to_id %}
+<form method="post" action="{{ url_for('update_task_status', task_id=t.id) }}">
+<select name="status">{% for s in ['Opened','In Progress','Done','Rework'] %}<option {% if t.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<input name="remarks" placeholder="Work update / remarks">
+<button class="small">Update</button></form>
+{% elif current_user.role == 'Team Lead' and t.project.team_lead_id == current_user.id %}
+<form method="post" action="{{ url_for('update_task_status', task_id=t.id) }}">
+<select name="status">{% for s in ['Under Review','Approved','Rework'] %}<option {% if t.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<input name="remarks" placeholder="Review remarks">
+<button class="small">Review</button></form>
+{% else %}—{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="6">No tasks found.</td></tr>{% endfor %}
+</table>
+{% endblock %}
